@@ -4,7 +4,8 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import { LazyMount } from "@/components/ui/lazy-mount";
 import { useMemo, useState } from "react";
-import { getCiudades, getEstados, getSucursales } from "@/lib/sucursales";
+import { getCiudades, getEstados } from "@/lib/sucursales";
+import { useSucursales } from "@/lib/use-sucursales";
 import { estadoHorario } from "@/lib/horario";
 import { ETIQUETA_ESTADO, PUNTO_ESTADO } from "@/components/home/estado-horario";
 
@@ -27,7 +28,8 @@ export function Cobertura({
    * section doesn't pass this. */
   headlineImage?: string;
 }) {
-  const sucursales = useMemo(() => getSucursales(), []);
+  const carga = useSucursales();
+  const { sucursales } = carga;
   const estados = useMemo(() => getEstados(sucursales), [sucursales]);
 
   const [kEstado, setKEstado] = useState<number | "">("");
@@ -165,7 +167,31 @@ export function Cobertura({
           </div>
         </div>
 
-        {filtradas.length === 0 && (
+        {carga.tipo === "cargando" && (
+          <div
+            role="status"
+            className="pointer-events-none absolute inset-0 z-[400] flex items-center justify-center px-6"
+          >
+            <p className="rounded-md bg-white px-5 py-3 text-center text-sm font-medium text-black shadow-card">
+              Cargando sucursales…
+            </p>
+          </div>
+        )}
+        {carga.tipo === "error" && (
+          <div role="alert" className="absolute inset-0 z-[400] flex items-center justify-center px-6">
+            <div className="flex flex-col items-center gap-3 rounded-md bg-white px-5 py-4 text-center shadow-card">
+              <p className="text-sm font-medium text-black">{carga.mensaje}</p>
+              <button
+                type="button"
+                onClick={carga.reintentar}
+                className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white"
+              >
+                Reintentar
+              </button>
+            </div>
+          </div>
+        )}
+        {carga.tipo === "listo" && filtradas.length === 0 && (
           <div
             role="status"
             className="pointer-events-none absolute inset-0 z-[400] flex items-center justify-center px-6"

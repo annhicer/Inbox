@@ -34,11 +34,11 @@ export class SiboxApiError extends Error {
 
 /**
  * Cloudflare (delante de SIBOX) respondio con su reto anti-bot en vez de la
- * API. Probado 2026-10-02: el MISMO request con los mismos headers pasa con
- * curl pero es retado desde Node (fetch/https) -- Cloudflare distingue por la
- * huella TLS del cliente, no solo por headers, asi que no se arregla
- * agregando headers. El arreglo real es una regla de Cloudflare que permita
- * la IP de salida del BFF (ver NOTAS_PROYECTO.md).
+ * API. Cloudflare autoriza por IP: una peticion que sale por una IP no
+ * permitida (p. ej. una IPv6 cuando solo la IPv4 esta autorizada) recibe el
+ * reto aunque lleve los mismos headers que una que pasa. No se arregla
+ * agregando headers: el BFF fuerza IPv4 (instrumentation.ts) y la IP de salida
+ * debe estar permitida en Cloudflare (ver docs/RUNBOOKS.md).
  */
 export class SiboxBlockedError extends SiboxApiError {
   constructor(endpoint: string) {

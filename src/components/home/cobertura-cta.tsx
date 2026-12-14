@@ -4,14 +4,16 @@ import Image from "next/image";
 import { useMemo, useState } from "react";
 import { ETIQUETA_ESTADO, PUNTO_ESTADO } from "@/components/home/estado-horario";
 import { estadoHorario } from "@/lib/horario";
-import { getCiudades, getEstados, getSucursales } from "@/lib/sucursales";
+import { getCiudades, getEstados } from "@/lib/sucursales";
+import { useSucursales } from "@/lib/use-sucursales";
 import type { Sucursal } from "@/types/sucursal";
 
 const COLUMN_TEMPLATE =
   "minmax(72px,max-content) minmax(120px,1fr) minmax(160px,1.4fr) minmax(150px,1fr) minmax(120px,1fr) minmax(160px,1.4fr)";
 
 export function CoberturaCTA() {
-  const sucursales = useMemo(() => getSucursales(), []);
+  const carga = useSucursales();
+  const { sucursales } = carga;
   const estados = useMemo(() => getEstados(sucursales), [sucursales]);
 
   const [kEstado, setKEstado] = useState<number | "">("");
@@ -82,21 +84,30 @@ export function CoberturaCTA() {
             <select
               aria-label="Estado de la sucursal"
               value={kEstado}
+              disabled={carga.tipo !== "listo"}
               onChange={(e) => {
                 setKEstado(e.target.value === "" ? "" : Number(e.target.value));
                 setKCiudad("");
               }}
-              className={`flex h-[53px] w-full items-center justify-between rounded-md border border-secondary-dark/50 bg-white px-6 text-xs font-medium shadow-card outline-none sm:w-[259px] ${
+              className={`flex h-[53px] w-full items-center justify-between rounded-md border border-secondary-dark/50 bg-white px-6 text-xs font-medium shadow-card outline-none disabled:opacity-50 sm:w-[259px] ${
                 mostrarResultados ? "text-primary" : "text-black"
               }`}
             >
-              <option value="">Estado</option>
+              <option value="">{carga.tipo === "cargando" ? "Cargando…" : "Estado"}</option>
               {estados.map((e) => (
                 <option key={e.K_Estado} value={e.K_Estado}>
                   {e.D_Estado}
                 </option>
               ))}
             </select>
+            {carga.tipo === "error" && (
+              <div role="alert" className="flex flex-col items-start gap-2 text-sm text-black">
+                <p>{carga.mensaje}</p>
+                <button type="button" onClick={carga.reintentar} className="font-semibold text-primary underline">
+                  Reintentar
+                </button>
+              </div>
+            )}
           </div>
           <div className={`flex flex-col gap-4 ${mostrarResultados ? "items-start" : "items-center"}`}>
             <p className={`text-xl font-medium text-black ${mostrarResultados ? "text-left" : "text-center"}`}>

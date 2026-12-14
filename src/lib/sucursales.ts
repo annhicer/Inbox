@@ -1,20 +1,64 @@
+import { siboxEsDemo } from "@/lib/modo-datos";
 import { MOCK_SUCURSALES } from "@/lib/mock/sucursales";
 import type { Sucursal } from "@/types/sucursal";
 
 /**
- * Single seam between the UI and branch data. Today it resolves the mock
- * list synchronously; once the BFF exists this becomes:
+ * Seam de `ListadoOficinas`: la única función por la que la interfaz pide las sucursales.
  *
- *   export async function getSucursales(filters?: { estado?: string; ciudad?: string }) {
- *     const res = await fetch("/api/sucursales", { method: "POST", body: JSON.stringify(filters) });
- *     return (await res.json()) as Sucursal[];
- *   }
+ * - Modo demo: la muestra de `mock/sucursales.ts`, al instante.
+ * - Modo real (`NEXT_PUBLIC_SIBOX_REAL=1`): `POST /api/sucursales` (BFF). La lista cambia muy poco,
+ *   así que se pide una vez por visita y se comparte entre el mapa y el listado de la Home.
  *
- * which maps to the `ListadoOficinas` endpoint server-side. No component
- * that calls `getSucursales()` should need to change when that happens.
+ * Distingue "no pudimos cargar" (lanza `SucursalesError`, la interfaz ofrece reintentar) de una
+ * lista vacía. Un fallo no se guarda en la caché: el siguiente intento vuelve a pedirla.
  */
-export function getSucursales(): Sucursal[] {
+export class SucursalesError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "SucursalesError";
+  }
+}
+
+/** Lo que se muestra de inmediato en modo demo (la interfaz arranca ya con datos, sin parpadeo de carga). */
+export function sucursalesDemo(): Sucursal[] {
   return MOCK_SUCURSALES;
+}
+
+let enCurso: Promise<Sucursal[]> | null = null;
+
+async function pedirAlBff(): Promise<Sucursal[]> {
+  let res: Response;
+  try {
+    res = await fetch("/api/sucursales", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+  } catch {
+    throw new SucursalesError("No pudimos conectar. Revisa tu conexión e intenta de nuevo.");
+  }
+  if (res.status === 429) {
+    throw new SucursalesError("Hiciste muchas consultas seguidas. Espera un momento e intenta de nuevo.");
+  }
+  if (!res.ok) throw new SucursalesError("No pudimos cargar las sucursales en este momento. Intenta de nuevo.");
+  const json = (await res.json()) as { data: Sucursal[] };
+  return json.data;
+}
+
+export function cargarSucursales(): Promise<Sucursal[]> {
+  if (siboxEsDemo()) return Promise.resolve(sucursalesDemo());
+  if (!enCurso) {
+    enCurso = pedirAlBff().catch((error: unknown) => {
+      enCurso = null; // un fallo no se recuerda
+      throw error;
+    });
+  }
+  return enCurso;
+}
+
+/** Solo para pruebas: vacía la caché de la visita. */
+export function reiniciarCacheSucursales(): void {
+  enCurso = null;
 }
 
 export function getEstados(sucursales: Sucursal[]) {

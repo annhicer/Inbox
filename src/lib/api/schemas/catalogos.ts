@@ -5,8 +5,9 @@ import type { Sucursal } from "@/types/sucursal";
 
 /**
  * Esquemas de los endpoints de LECTURA de SIBOX, ajustados contra la API real
- * (QA 2026-10-12). Todavia no estan conectados a ninguna ruta ni a la UI: son
- * el contrato verificado para cuando se conecten los seams. Diferencias reales
+ * (QA 2026-10-12). ListadoOficinas y BusquedaCP ya estan conectados
+ * (/api/sucursales y /api/codigo-postal, 2026-11-17); ObtenerHorariosPorCP
+ * sigue pendiente de conectar. Diferencias reales
  * respecto a los tipos del mock (y al PDF):
  *  - los ids vienen como TEXTO ("17"), no numeros;
  *  - `B_Ocurre`/`B_Frontera` son "SI"/"NO", no booleanos;

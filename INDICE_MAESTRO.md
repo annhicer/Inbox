@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Última actualización** | 2026-10-27 (B1 resuelto: era IPv6; Next 16.4.3) |
-| **Estado del código** | `main` en GitHub (`JorgeVexus/Inbox`), build/tsc/eslint limpios, 210 tests unitarios + suite E2E Playwright (484 casos en Chrome/Firefox/WebKit/móvil); revisión 360° en `docs/PLAN_REVISION_360.md` y `docs/fases/REVISION_360_FASES.md` (fases 0, 1, 2, 5 hechas; 6 preparada; 3 y 4 esperan a terceros); ver `docs/QA_MODULO_POR_MODULO.md` y `docs/REPORTE_SESION_2026-10-12.md` |
-| **Fase real** | Frontend completo con datos simulados; integración con SIBOX **iniciada**: el **rastreo real funciona de punta a punta** desde Node (B1 resuelto 2026-10-27); el resto sigue en mock |
+| **Última actualización** | 2026-11-17 (sucursales y código postal conectados al BFF; Next 16.4.6) |
+| **Estado del código** | `main` en GitHub (`JorgeVexus/Inbox`), build/tsc/eslint limpios, 234 tests unitarios + suite E2E Playwright (484 casos en Chrome/Firefox/WebKit/móvil); revisión 360° en `docs/PLAN_REVISION_360.md` y `docs/fases/REVISION_360_FASES.md` (fases 0, 1, 2, 5 hechas; 6 preparada; 3 y 4 esperan a terceros); ver `docs/QA_MODULO_POR_MODULO.md` y `docs/REPORTE_SESION_2026-10-12.md` |
+| **Fase real** | Frontend completo con datos simulados; integración con SIBOX **iniciada**: **rastreo, sucursales (mapa y listado) y búsqueda por código postal funcionan de punta a punta** con `NEXT_PUBLIC_SIBOX_REAL=1` (B1 resuelto 2026-10-27); el resto sigue en mock |
 
 ---
 
@@ -54,9 +54,10 @@ la vea automáticamente.
   somos, cobertura, soporte, perfil, recolección + placeholders de registro y
   recuperar contraseña). **Casi todo corre con datos simulados ("mocks")** que
   tienen la forma exacta de la API real.
-- **Lo único conectado a SIBOX de verdad**: **rastreo** (`/rastreo`, "Ver
-  detalles" y el chat flotante) vía el BFF propio (`/api/rastreo`,
-  `/api/rastreo/detalle`). **Por defecto corre en MODO DEMO** (datos simulados
+- **Lo conectado a SIBOX de verdad**: **rastreo** (`/rastreo`, "Ver
+  detalles" y el chat flotante), **sucursales** (mapa y listado de Home, `/cobertura` y `/somos`) y
+  **búsqueda por C.P.** (facturación, direcciones y contactos) vía el BFF propio (`/api/rastreo`,
+  `/api/rastreo/detalle`, `/api/sucursales`, `/api/codigo-postal`). **Por defecto corre en MODO DEMO** (datos simulados
   + aviso visible) para que el sitio funcione aunque SIBOX no sea alcanzable;
   se activa lo real con `NEXT_PUBLIC_SIBOX_REAL=1` (ver §7 y `.env.example`).
 - **Y ya funciona** (2026-10-27): el bloqueo de Cloudflare **no era la huella TLS de Node sino la
@@ -93,13 +94,13 @@ inicio 2026-08-04) asumía una demo semanal en un link de Vercel. Estado real:
 
 | Ruta | Qué es | Datos hoy | Seam / archivo clave | Endpoint SIBOX futuro |
 |---|---|---|---|---|
-| `/` | Home: hero (rastreo + cotización 3 pasos), servicios, mapa de cobertura, CTA de sucursales, About, FAQ | mock (sucursales); rastreo **real** | `lib/sucursales.ts`, `components/home/*` | `ListadoOficinas`/`Cobertura` |
+| `/` | Home: hero (rastreo + cotización 3 pasos), servicios, mapa de cobertura, CTA de sucursales, About, FAQ | rastreo y sucursales **reales** (con el interruptor; demo por defecto) | `lib/sucursales.ts`, `lib/use-sucursales.ts`, `components/home/*` | `ListadoOficinas` |
 | `/cotizar` | Wizard 4 pasos: cotizar → costo → confirmar → pago (invitado permitido; con sesión, el paso *Confirmar* ofrece elegir de "Mis contactos") | mock | `lib/cotizacion.ts`, `components/cotizar/*` | `ObtieneDetalleCostos`, `wsGeneracionGuiaCliente`, pagos (pendiente) |
 | `/rastreo` | Rastreo de varias guías + historial | **REAL vía BFF** | `lib/rastreo.ts`, `app/api/rastreo/*` | `wsRastreo`, `RastreoDetalle` |
 | `/envio` | "Mis envíos" (protegida por login demo) | mock | `lib/envios.ts` | no hay endpoint documentado |
 | `/perfil` | Cuenta, direcciones guardadas, **contactos**, datos de facturación (protegida) | mock + `localStorage` | `lib/domicilios.ts`, `lib/contactos.ts`, `lib/facturacion.ts` | `DomiciliosRecoleccionesCliente` (solo lectura documentada); contactos: sin endpoint (preguntado) |
 | `/recoleccion` | Agendar recolección (protegida) | mock | `lib/recoleccion.ts` | `ObtenerHorariosPorCP`, `wsGeneracionRecoleccion` |
-| `/cobertura` | Mapa Leaflet + panel de sucursal + "Estamos donde tú estás" | mock | `components/home/cobertura*.tsx` | `ListadoOficinas` |
+| `/cobertura` | Mapa Leaflet + panel de sucursal + "Estamos donde tú estás" | **real** (con el interruptor; demo por defecto) | `components/home/cobertura*.tsx`, `lib/use-sucursales.ts` | `ListadoOficinas` |
 | `/somos`, `/soporte` | Páginas informativas; soporte tiene formulario de contacto (stub) | estático / stub | `lib/soporte.ts` | no hay endpoint de chat/ticket |
 | `/cuenta/crear`, `/cuenta/recuperar` | Placeholders "Próximamente" | — | `components/cuenta/proximamente.tsx` | registro/recuperación (sin endpoints) |
 | Global | Navbar, footer, chat flotante (3 pestañas), modal de login (sesión **demo** en memoria) | mixto | `components/layout`, `ui/chat-widget.tsx`, `auth/*` | `Login` es la cuenta de **servicio**, no el login del usuario |
@@ -121,9 +122,9 @@ Base de pruebas: `https://apitest.inbox.com.mx` · Producción: `https://api.inb
 | `ObtenerHorariosPorCP` | 2026-10-02 | no | OK (CP 64060 → oficina 721). |
 | `TipoEnvio` | 2026-10-02 | no | OK: 1 SOBRE, 2 PAQUETE, 3 SOBREPAQ. |
 | `TipoEntrega` | 2026-10-12 | no | OK (2 tipos). |
-| `ListadoOficinas` | 2026-10-12 | no | OK, 71 oficinas. |
+| `ListadoOficinas` | 2026-11-17 | **sí** (`/api/sucursales`) | OK, 71 oficinas desde el BFF (Node, IPv4). El navegador no manda nada; el servidor fija el payload y entrega `Sucursal[]` ya limpia. |
 | `Cobertura` | 2026-10-12 | no | OK, 69 registros para estado 28. |
-| `BusquedaCP` | 2026-10-12 | no | OK, 24 colonias para CP 64349. |
+| `BusquedaCP` | 2026-11-17 | **sí** (`/api/codigo-postal`) | OK, 24 colonias para CP 64349 y 18 para 37545 desde el BFF. Un C.P. inexistente da 404 limpio; formato inválido, 400. |
 | `DomiciliosRecoleccionesCliente` | 2026-10-12 | no | OK con `K_ClienteSIBOX` 63105. **Ojo**: recibe el número de cliente como parámetro → el BFF **debe** verificar que pertenece al usuario autenticado (si no, cualquiera vería domicilios ajenos). |
 | `ObtieneDetalleCostos` | 2026-10-12 | no | **FALLA en pruebas**: `Error interno: Could not find stored procedure 'GP_Valida_OrigenCotizacion'` (B3). |
 | `wsGeneracionRecoleccion` | no (crea datos) | no | Pide `K_Cliente` propio del cliente (B2). |
@@ -158,7 +159,7 @@ Base de pruebas: `https://apitest.inbox.com.mx` · Producción: `https://api.inb
 
 **A. Destrabar (no requiere código, requiere mandar un mensaje)**
 1. Enviar el mensaje de `docs/mensajes/2026-10-27-cliente.md` (confirma B1, pide B2, B3, B7, textos legales y contenido).
-2. ~~Probar `/rastreo` desde la app con las guías reales~~ **[HECHO 2026-10-27]**. Siguiente: **conectar los endpoints de lectura** (sucursales, C.P., horarios) ya que Node pasa, y probar `api.inbox.com.mx` (producción).
+2. ~~Probar `/rastreo` desde la app con las guías reales~~ **[HECHO 2026-10-27]**. ~~Conectar sucursales y C.P.~~ **[HECHO 2026-11-17]**. Siguiente: **`ObtenerHorariosPorCP`** (recolección, necesita el `K_Cliente` por persona, B2) y probar `api.inbox.com.mx` (producción).
 3. Decidir con el jefe lo del VPS (B5) y, si procede, que el otro dev lo levante.
 
 **B. Avanzar ya, sin esperar a nadie**
@@ -168,7 +169,7 @@ Base de pruebas: `https://apitest.inbox.com.mx` · Producción: `https://api.inb
 4. **Conectar al BFF los endpoints de lectura que ya funcionan**: `ListadoOficinas`/`Cobertura` (mapa y sucursales), `BusquedaCP`, `TipoEnvio`/`TipoEntrega`, `ObtenerHorariosPorCP` — con el mismo patrón de `proxySibox()`. Se podrán ver cuando B1 se resuelva.
 5. Mostrar en `/rastreo` la **firma** y quién recibió **solo** cuando exista el endpoint autenticado (hoy se anulan por privacidad).
 
-**B3. Para conectar los endpoints de lectura (contrato ya verificado)**: `src/lib/api/schemas/catalogos.ts` (con pruebas contra las 71 oficinas reales) contiene los esquemas de `ListadoOficinas`, `BusquedaCP` y `ObtenerHorariosPorCP`. Falta crear las rutas `/api/*` y cambiar los seams (`sucursales.ts`, `codigo-postal.ts`, `recoleccion.ts`). Ojo: `BusquedaCP`/`ObtenerHorariosPorCP` NO devuelven vacío con un CP inexistente (el esquema ya lo trata como "no encontrado"), y `DomiciliosRecoleccionesCliente` ignora `K_ClienteSIBOX` y responde según el token (por eso "Mis direcciones" por persona requiere login por cliente, B2). Poner rate limit antes de abrir esas rutas.
+**B3. Para conectar los endpoints de lectura (contrato ya verificado)** — *sucursales y C.P. ya conectados el 2026-11-17; falta `ObtenerHorariosPorCP`*: `src/lib/api/schemas/catalogos.ts` (con pruebas contra las 71 oficinas reales) contiene los esquemas de `ListadoOficinas`, `BusquedaCP` y `ObtenerHorariosPorCP`. Falta crear las rutas `/api/*` y cambiar los seams (`sucursales.ts`, `codigo-postal.ts`, `recoleccion.ts`). Ojo: `BusquedaCP`/`ObtenerHorariosPorCP` NO devuelven vacío con un CP inexistente (el esquema ya lo trata como "no encontrado"), y `DomiciliosRecoleccionesCliente` ignora `K_ClienteSIBOX` y responde según el token (por eso "Mis direcciones" por persona requiere login por cliente, B2). Poner rate limit antes de abrir esas rutas.
 
 **B2. Auditoría QA pre-Vercel (2026-10-12) — pendientes menores**
 - CSP completa con nonce (hoy solo `frame-ancestors`/`form-action`; no se probó una estricta con el mapa de OpenStreetMap).
@@ -207,6 +208,8 @@ las pruebas de conectividad contra `api.inbox.com.mx`.
 | 2026-10-20 | El BFF rechaza (403/415) peticiones con `Origin` ajeno o que no sean JSON, y campos extra (400) | Defensa entre sitios y contra colar `K_Cliente`; barato y sin efectos para el sitio |
 | 2026-10-20 | Región de Vercel `dfw1` (Dallas) y presupuestos de Lighthouse bloqueantes en CI solo tras unas semanas de estabilidad | El borde de Cloudflare de SIBOX está en Dallas; el laboratorio compartido de CI tiene ruido |
 | 2026-10-27 | El BFF resuelve nombres con **IPv4 primero** (`dns.setDefaultResultOrder("ipv4first")` en `instrumentation.ts`) | Cloudflare de SIBOX autoriza por IP y solo está autorizada la IPv4; las IPv6 temporales cambian y no conviene que el cliente las mantenga |
+| 2026-11-17 | Un solo interruptor demo/real (`NEXT_PUBLIC_SIBOX_REAL`, `lib/modo-datos.ts`) para rastreo, sucursales y C.P. En modo demo la interfaz arranca con la muestra al instante (mismo HTML en servidor y navegador); en modo real pide al BFF, comparte la lista entre mapa y listado, y no recuerda un fallo (el siguiente intento vuelve a pedir) | Evita un interruptor por dato; el modo demo y las E2E no cambian |
+| 2026-11-17 | Un C.P. que no se pudo consultar (error) se distingue de uno que no existe (`null`) en el seam; los formularios hoy tratan ambos como "no encontrado" | El caso de error es raro y el usuario puede reintentar saliendo y entrando del campo; mejorar el mensaje queda como detalle |
 | siempre | `procesarPago()` **nunca** se conecta a una pasarela sin decisión explícita | Pagos bloqueados por backend |
 
 ---
@@ -287,6 +290,8 @@ npx tsc --noEmit && npm run lint && npm test
 ---
 
 ## 11. Bitácora de sesiones (la más reciente arriba)
+
+- **2026-11-17 — Sucursales y código postal conectados al BFF (A1 y A2).** Rutas `/api/sucursales` (`ListadoOficinas`) y `/api/codigo-postal` (`BusquedaCP`) con `proxySibox()`: esquemas estrictos de entrada (el navegador solo manda `{}` y `{ CP }`), límite 30/min por IP, respuesta ya limpia. Seams reescritos (`cargarSucursales()` con caché por visita que no guarda fallos; `buscarCodigoPostal()` que distingue "no existe" de "falló"), hook `useSucursales()` y estados de carga/error con "Reintentar" en el mapa y el listado. Interruptor demo/real unificado en `lib/modo-datos.ts`. Verificado con SIBOX real: 71 oficinas, mapa con 71 indicadores, Tamaulipas 43 destinos, C.P. 64349 con 24 colonias, C.P. inexistente → 404, formato inválido → 400, estado de error con un 429 real y recuperación con "Reintentar". **Además:** `next build` se negó a continuar con Next 16.4.3 por una vulnerabilidad moderada nueva (16.2.0–16.4.4: caché `use cache`/`unstable_cache`; el proyecto no usa esas funciones) → **16.4.6**, 0 vulnerabilidades. Corregido el comentario obsoleto de `sibox-client.ts` que aún atribuía B1 a la huella TLS. 234 pruebas unitarias (+24) y 240 E2E en Chrome y WebKit sin fallos. Siguiente: `ObtenerHorariosPorCP` (B2) y producción.
 
 - **2026-10-27 — B1 RESUELTO.** El cliente respondió que el Ray ID `a4d8f1e4ba24e93e` salió por una **IPv6** (`2806:2f0:6620:1f45:…`), no por la IPv4 autorizada, y ajustó la regla de `/Login` para ambas. Probado desde Node con `family` forzada: **IPv4 → 200 en Login, wsRastreo y BusquedaCP; IPv6 → 403** (también con la IPv6 actual de esta máquina, distinta de la que ellos vieron, lo que confirma que las IPv6 temporales cambian). **Se corrige un diagnóstico propio erróneo** ("huella TLS"). Fix: `src/instrumentation.ts` fuerza IPv4 primero (+2 pruebas, escenario R2 del simulacro). Verificado: BFF real con las 4 guías de prueba (200, datos personales anulados; inexistente 404) y `/rastreo` con `NEXT_PUBLIC_SIBOX_REAL=1` mostrando datos reales. **Además:** `npm audit` reportó una vulnerabilidad **crítica nueva en Next 16.4.0** (RCE en el optimizador de imágenes con SVG, DoS en Server Actions, RCE en `use cache`; publicada tras el 20-oct) → actualizado a **16.4.3**, 0 vulnerabilidades. Efecto en el Go / No-Go: B1 ya no es un alto abierto (ver acta). Siguiente: mensaje al cliente (`docs/mensajes/2026-10-27-cliente.md`), conectar endpoints de lectura y probar producción.
 

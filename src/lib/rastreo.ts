@@ -1,3 +1,4 @@
+import { siboxEsDemo } from "@/lib/modo-datos";
 import { MOCK_RASTREOS, MOCK_RASTREO_DETALLE } from "@/lib/mock/rastreo";
 import type { Rastreo, RastreoEvento } from "@/types/rastreo";
 
@@ -11,7 +12,7 @@ import type { Rastreo, RastreoEvento } from "@/types/rastreo";
  * llamada (y no al cargar el módulo) para poder probarlo.
  */
 export function rastreoEsDemo(): boolean {
-  return process.env.NEXT_PUBLIC_SIBOX_REAL !== "1";
+  return siboxEsDemo();
 }
 
 const esperar = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

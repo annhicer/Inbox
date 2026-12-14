@@ -24,7 +24,7 @@ Se definen en Vercel → Settings → Environment Variables, **una por ambiente*
 | `SIBOX_SERVICE_USER` | credencial de **producción** | credencial de pruebas (`TESTWB2025`) | Cuenta de servicio de SIBOX | **Sí** |
 | `SIBOX_SERVICE_PASSWORD` | credencial de **producción** | credencial de pruebas | Contraseña de esa cuenta | **Sí** |
 | `SITE_URL` | `https://<dominio final>` sin diagonal final | (vacío: usa la dirección del preview) | Dirección pública para `sitemap`, `robots` y Open Graph | No |
-| `NEXT_PUBLIC_SIBOX_REAL` | `1` **solo cuando** B1 esté resuelto y rastreo real validado | `1` solo si el preview alcanza a SIBOX | Activa el rastreo real; sin ella el sitio corre en modo demo (con aviso visible) | No |
+| `NEXT_PUBLIC_SIBOX_REAL` | `1` **solo cuando** B1 esté resuelto y rastreo real validado | `1` solo si el preview alcanza a SIBOX | Activa los datos reales de rastreo, sucursales y código postal; sin ella el sitio corre en modo demo (rastreo con aviso visible) | No |
 | `RATE_LIMIT_DISABLED` | **no definir** | **no definir** | Solo para pruebas E2E locales (se ignora en Vercel) | No |
 
 Vercel pone solas: `VERCEL`, `VERCEL_GIT_COMMIT_SHA` (versión en `/api/salud`), `VERCEL_URL`, `VERCEL_PROJECT_PRODUCTION_URL`.

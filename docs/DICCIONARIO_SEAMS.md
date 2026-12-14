@@ -1,6 +1,6 @@
 # Diccionario de seams y mocks
 
-Un **seam** es la única función por la que la interfaz pide un dato (`src/lib/*.ts`). Hoy casi todos leen de un **mock** (`src/lib/mock/*`, datos de ejemplo con la forma de la API real); conectar la API real es cambiar el cuerpo de la función, sin tocar componentes (ADR 0002). Estado a **2026-10-20**.
+Un **seam** es la única función por la que la interfaz pide un dato (`src/lib/*.ts`). Hoy casi todos leen de un **mock** (`src/lib/mock/*`, datos de ejemplo con la forma de la API real); conectar la API real es cambiar el cuerpo de la función, sin tocar componentes (ADR 0002). Estado a **2026-11-17**.
 
 Leyenda: 🟢 real (BFF) · 🟡 mock con endpoint real ya probado · 🔴 mock sin endpoint disponible · 🟣 local (solo navegador, sin servidor).
 
@@ -9,8 +9,8 @@ Leyenda: 🟢 real (BFF) · 🟡 mock con endpoint real ya probado · 🔴 mock 
 | Seam (archivo) | Función(es) | Hoy | Endpoint SIBOX | Estado | Bloqueo |
 |---|---|---|---|---|---|
 | `rastreo.ts` | `rastrearGuia`, `rastrearGuias`, `rastrearGuiaDetalle` | **BFF** (`/api/rastreo`, `/api/rastreo/detalle`) o mock `mock/rastreo.ts` según `NEXT_PUBLIC_SIBOX_REAL` | `wsRastreo`, `RastreoDetalle` | 🟢 conectado y **verificado con SIBOX real** (2026-10-27) | Autorizar la IPv4 de producción (B5) |
-| `sucursales.ts` | `getSucursales`, `getEstados`, `getCiudades` | `mock/sucursales.ts` (muestra) | `ListadoOficinas` (71 oficinas reales; esquema en `api/schemas/catalogos.ts`) | 🟡 | Falta la ruta `/api/sucursales` (B1 ya no bloquea) |
-| `codigo-postal.ts` | `buscarCodigoPostal` | `mock/codigos-postales.ts` | `BusquedaCP` (esquema listo) | 🟡 | Ruta `/api/codigo-postal` (B1 ya no bloquea) |
+| `sucursales.ts` (+ `use-sucursales.ts`) | `cargarSucursales`, `sucursalesDemo`, `getEstados`, `getCiudades` | **BFF** (`/api/sucursales`) o muestra `mock/sucursales.ts` según `NEXT_PUBLIC_SIBOX_REAL` | `ListadoOficinas` (71 oficinas reales; esquema en `api/schemas/catalogos.ts`) | 🟢 conectado y **verificado con SIBOX real** (2026-11-17) | Autorizar la IPv4 de producción (B5) |
+| `codigo-postal.ts` | `buscarCodigoPostal` | **BFF** (`/api/codigo-postal`) o `mock/codigos-postales.ts` según `NEXT_PUBLIC_SIBOX_REAL` | `BusquedaCP` | 🟢 conectado y **verificado con SIBOX real** (2026-11-17) | Autorizar la IPv4 de producción (B5) |
 | `recoleccion.ts` | `obtenerHorariosPorCP`, `programarRecoleccion` (+ funciones puras de fechas) | `mock/recoleccion.ts` | `ObtenerHorariosPorCP` (🟡), `wsGeneracionRecoleccion` (🔴) | Mixto | El `K_Cliente` por persona (B2) |
 | `cotizacion.ts` | `obtenerCotizacion` | `mock/cotizacion.ts` (fórmula de ejemplo) | `ObtieneDetalleCostos` (falla en pruebas) | 🔴 | **B3** |
 | `cotizacion.ts` | `generarGuia` | folio aleatorio | `wsGeneracionGuiaCliente` | 🔴 | ¿Qué `K_Cliente` para invitados? |

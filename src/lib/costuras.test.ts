@@ -7,7 +7,7 @@ import { saveCotizacionDraft } from "./cotizacion-draft";
 import { readAndClearCotizacionDraft } from "./cotizacion-draft-lectura";
 import { extraerDatosConstanciaFiscal, guardarDatosFacturacion, obtenerDatosFacturacionGuardados } from "./facturacion";
 import { enviarContactoChat, enviarContactoSoporte } from "./soporte";
-import { getCiudades, getEstados, getSucursales } from "./sucursales";
+import { getCiudades, getEstados, sucursalesDemo } from "./sucursales";
 import { datosFacturacionVacios } from "../types/facturacion";
 import type { CotizacionInput } from "../types/cotizacion";
 
@@ -156,7 +156,7 @@ describe("soporte (stub)", () => {
 
 describe("sucursales", () => {
   it("lista estados únicos y ordenados, y ciudades filtradas por estado", () => {
-    const sucursales = getSucursales();
+    const sucursales = sucursalesDemo();
     const estados = getEstados(sucursales);
     expect(new Set(estados.map((e) => e.K_Estado)).size).toBe(estados.length);
     expect(estados.map((e) => e.D_Estado)).toEqual(

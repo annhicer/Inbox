@@ -80,6 +80,9 @@ export function ipDelCliente(request: Request): string {
 export const LIMITES = {
   rastreo: { nombre: "rastreo", max: 30, ventanaMs: 60_000 },
   rastreoDetalle: { nombre: "rastreo-detalle", max: 30, ventanaMs: 60_000 },
+  // Catálogos públicos de solo lectura: el navegador los pide una vez por visita (sucursales) o al salir del campo C.P.
+  sucursales: { nombre: "sucursales", max: 30, ventanaMs: 60_000 },
+  codigoPostal: { nombre: "codigo-postal", max: 30, ventanaMs: 60_000 },
   // Los monitores externos de disponibilidad consultan cada minuto o menos desde pocas IP.
   salud: { nombre: "salud", max: 60, ventanaMs: 60_000 },
 } as const satisfies Record<string, ConfigLimite>;
